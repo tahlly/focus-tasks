@@ -147,6 +147,7 @@
     // Elementos da página
     const status = document.getElementById('sr-status');
     const counter = document.getElementById('active-counter');
+    const greetingEl = document.getElementById('greeting');
     const hint = document.getElementById('list-hint');
     const clearButton = document.getElementById('clear-completed');
     const exportButton = document.getElementById('export-tasks');
@@ -286,23 +287,69 @@
 
     const theme = initTheme();
 
+    /* ------------------------- Botão flutuante (+) ------------------------- */
+
+    // No celular o submit inline é escondido (CSS) e o FAB assume o papel:
+    // dispara o mesmo envio do form e devolve o foco ao campo.
+    const fab = document.getElementById('fab-add');
+    const form = document.getElementById('todo-form');
+
+    if (fab && form) {
+      fab.addEventListener('click', () => {
+        const rect = form.getBoundingClientRect();
+        const inView = rect.top >= 0 && rect.bottom <= (global.innerHeight || 0);
+        if (!inView) {
+          form.scrollIntoView({
+            block: 'center',
+            behavior: prefersReducedMotion() ? 'auto' : 'smooth'
+          });
+        }
+
+        if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit();
+        } else {
+          form.dispatchEvent(new global.Event('submit', { cancelable: true }));
+        }
+        input.focus();
+      });
+
+      // Some enquanto o campo está em foco (não cobre o teclado virtual).
+      form.addEventListener('focusin', () => fab.classList.add('is-away'));
+      form.addEventListener('focusout', (event) => {
+        if (!form.contains(event.relatedTarget)) fab.classList.remove('is-away');
+      });
+    }
+
     /* -------------------------------- Render -------------------------------- */
 
     function render(state) {
       const visible = store.filterTodos(state.filter);
-      const empty = EMPTY[state.filter] || EMPTY.all;
+      const empty = emptyFor(state);
 
       list.render(visible, {
         enterId,
         pulseId,
         stagger: firstRender,
         emptyMessage: empty.title,
-        emptyHint: empty.hint
+        emptyHint: empty.hint,
+        emptyCelebrate: empty.celebrate
       });
 
       enterId = null;
       pulseId = null;
       firstRender = false;
+
+      // Saudação contextual (texto estático: o anúncio ao leitor de tela
+      // fica a cargo do contador, que é a região viva)
+      if (greetingEl) {
+        greetingEl.textContent = state.activeCount
+          ? `${greeting()}! Você tem ${state.activeCount} ${plural(
+              state.activeCount,
+              'tarefa',
+              'tarefas'
+            )} para hoje`
+          : `${greeting()}! Nada pendente para hoje`;
+      }
 
       // Filtros + contadores
       filters.setActive(state.filter);
@@ -312,8 +359,11 @@
         completed: state.completedCount
       });
 
-      // Contador de ativas com "pop" quando o valor muda
-      const nextCount = `${state.activeCount} ${plural(state.activeCount, 'tarefa ativa', 'tarefas ativas')}`;
+      // Contador de pendências no topo ("3 tarefas restantes hoje") com
+      // "pop" quando o valor muda
+      const nextCount = state.activeCount
+        ? `${state.activeCount} ${plural(state.activeCount, 'tarefa restante', 'tarefas restantes')} hoje`
+        : 'Nenhuma tarefa restante';
       if (state.activeCount !== lastActiveCount && lastActiveCount !== -1 && counter) {
         counter.classList.remove('is-bumped');
         void counter.offsetWidth;
