@@ -64,16 +64,16 @@
     /**
      * Renderiza a lista (innerHTML com templates do TodoItem).
      * @param {Array} todos tarefas visíveis (já filtradas pelo app)
-     * @param {Object} options { enterId, pulseId, stagger, emptyMessage, emptyHint }
+     * @param {Object} options { enterId, pulseId, stagger, emptyMessage, emptyHint, emptyCelebrate }
      */
-    render(todos, { enterId = null, pulseId = null, stagger = false, emptyMessage = '', emptyHint = '' } = {}) {
+    render(todos, { enterId = null, pulseId = null, stagger = false, emptyMessage = '', emptyHint = '', emptyCelebrate = false } = {}) {
       this.list.innerHTML = todos.length
         ? todos
             .map((todo, index) =>
               this.item.template(todo, { index, stagger, enterId, pulseId, editingId: this.editingId })
             )
             .join('')
-        : this.item.emptyTemplate(emptyMessage, emptyHint);
+        : this.item.emptyTemplate(emptyMessage, emptyHint, emptyCelebrate);
 
       if (prefersReducedMotion()) return;
 

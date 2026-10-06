@@ -50,6 +50,32 @@
   animation: item-pulse 400ms var(--ease-out);
 }
 
+/* Microinteração de conclusão: o checkbox "estoura" com um anel sutil ... */
+.todo-item.is-completing .todo-item__box {
+  animation:
+    check-pop 220ms var(--ease-out),
+    check-ring 520ms var(--ease-out);
+}
+
+/* ... e o texto ganha o risco com um fade suave até a cor de apoio. */
+.todo-item.is-completing .todo-item__text {
+  animation: strike-fade 380ms var(--ease-out) both;
+}
+
+/* --------------------------- Estado vazio --------------------------------- */
+
+/* Ilustração "Tudo em dia! 🎉" com entrada leve (a lista vazia é recriada
+ * a cada render, então a animação roda uma vez por entrada no estado). */
+.todo-empty--celebrate .empty-art {
+  animation: empty-pop 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.todo-empty--celebrate .empty-art__confetti {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: confetti-flick 900ms var(--ease-out) 200ms both;
+}
+
 /* --------------------------- Contador ativo ------------------------------- */
 
 .counter-pill.is-bumped {
@@ -67,6 +93,44 @@
 @keyframes check-pop {
   from { transform: scale(0.9); }
   to { transform: scale(1); }
+}
+
+/* Anel que se expande e some ao concluir a tarefa. */
+@keyframes check-ring {
+  0% { box-shadow: 0 0 0 0 var(--success-soft); }
+  60% { box-shadow: 0 0 0 9px var(--success-soft); }
+  100% { box-shadow: 0 0 0 12px transparent; }
+}
+
+/* Risco "risca com fade": cor surge de baixo para a cor de apoio. */
+@keyframes strike-fade {
+  from {
+    color: var(--text);
+    text-decoration-color: transparent;
+  }
+  to {
+    color: var(--text-muted);
+    text-decoration-color: var(--text-muted);
+  }
+}
+
+/* Entrada da ilustração do estado vazio. */
+@keyframes empty-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Confetes piscam uma vez, com atraso escalonado. */
+@keyframes confetti-flick {
+  0% { opacity: 0; transform: scale(0.4); }
+  55% { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes item-in {

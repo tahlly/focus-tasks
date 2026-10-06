@@ -125,12 +125,25 @@
      * Estado vazio ilustrado (desenho em SVG + título e apoio).
      * @param {string} message título
      * @param {string} hint texto de apoio
+     * @param {boolean} celebrate variante "Tudo em dia! 🎉" (com confetes)
      * @returns {string} HTML do <li>
      */
-    emptyTemplate(message, hint) {
+    emptyTemplate(message, hint, celebrate = false) {
+      const confetti = celebrate
+        ? [
+            '<circle class="empty-art__confetti" cx="26" cy="34" r="4.5" fill="var(--primary-text)" style="animation-delay:180ms"></circle>',
+            '<circle class="empty-art__confetti" cx="136" cy="30" r="3.5" fill="var(--success-text)" style="animation-delay:280ms"></circle>',
+            '<path class="empty-art__confetti" d="M20 74l7-3.5" fill="none" stroke="var(--destructive-text)" stroke-width="3.5" stroke-linecap="round" style="animation-delay:360ms"></path>',
+            '<path class="empty-art__confetti" d="M134 66l7 4" fill="none" stroke="var(--primary-text)" stroke-width="3.5" stroke-linecap="round" style="animation-delay:240ms"></path>',
+            '<circle class="empty-art__confetti" cx="34" cy="102" r="3" fill="var(--success-text)" style="animation-delay:320ms"></circle>',
+            '<path class="empty-art__confetti" d="M124 104l6-2" fill="none" stroke="var(--destructive-text)" stroke-width="3.5" stroke-linecap="round" style="animation-delay:420ms"></path>'
+          ].join('')
+        : '';
+
       return `
-        <li class="todo-empty">
-          <svg class="empty-art" viewBox="0 0 160 120" width="160" height="120" role="img" aria-hidden="true" focusable="false">
+        <li class="todo-empty${celebrate ? ' todo-empty--celebrate' : ''}">
+          <svg class="empty-art" viewBox="0 0 160 120" width="160" height="120" aria-hidden="true" focusable="false">
+            ${confetti}
             <rect x="38" y="18" width="84" height="94" rx="10" fill="var(--surface)" stroke="var(--border)" stroke-width="2"></rect>
             <rect x="62" y="10" width="36" height="16" rx="8" fill="var(--primary-soft)" stroke="var(--primary)" stroke-width="2"></rect>
             <path d="M54 50h52M54 68h40M54 86h28" stroke="var(--border)" stroke-width="6" stroke-linecap="round"></path>

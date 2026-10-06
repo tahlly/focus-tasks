@@ -23,6 +23,14 @@
 
   /** Textos do estado vazio, por filtro. */
   const EMPTY = {
+    fresh: {
+      title: 'Tudo em dia! 🎉',
+      hint: 'Sua lista está leve — adicione a primeira tarefa quando quiser.'
+    },
+    allClear: {
+      title: 'Tudo em dia! 🎉',
+      hint: 'Tudo concluído. Aproveite a sensação de lista vazia.'
+    },
     all: {
       title: 'Nenhuma tarefa ainda.',
       hint: 'Use o campo acima para adicionar a sua primeira tarefa.'
@@ -35,6 +43,27 @@
       title: 'Nenhuma tarefa concluída.',
       hint: 'Marque uma tarefa como concluída para ela aparecer aqui.'
     }
+  };
+
+  /**
+   * Escolhe o estado vazio conforme o estado atual.
+   * Sem pendências → celebração ("Tudo em dia! 🎉"); caso contrário, o texto
+   * do filtro ativo.
+   */
+  const emptyFor = (state) => {
+    if (state.activeCount === 0) {
+      const entry = state.totalCount ? EMPTY.allClear : EMPTY.fresh;
+      return { ...entry, celebrate: true };
+    }
+    return { ...(EMPTY[state.filter] || EMPTY.all), celebrate: false };
+  };
+
+  /** Saudação conforme a hora local (Bom dia / Boa tarde / Boa noite). */
+  const greeting = () => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'Bom dia';
+    if (hour >= 12 && hour < 19) return 'Boa tarde';
+    return 'Boa noite';
   };
 
   const prefersReducedMotion = () =>
@@ -74,24 +103,35 @@
     if (!button) return { toggle: () => {} };
 
     const Storage = FocusTasks.Storage;
-
     const stored = Storage ? Storage.get(THEME_KEY) : null;
+    const media =
+      typeof global.matchMedia === 'function'
+        ? global.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+    const themeColor = document.querySelector('meta[name="theme-color"]');
 
-    const systemDark =
-      typeof global.matchMedia === 'function' && global.matchMedia('(prefers-color-scheme: dark)').matches;
-    const initial = stored === 'dark' || stored === 'light' ? stored : systemDark ? 'dark' : 'light';
+    const systemDark = media ? media.matches : false;
+    const hasPreference = stored === 'dark' || stored === 'light';
 
-    const apply = (theme) => {
-      document.documentElement.dataset.theme = theme;
+    const apply = (theme, persist) => {
       const isDark = theme === 'dark';
+      document.documentElement.dataset.theme = theme;
       button.setAttribute('aria-checked', String(isDark));
       button.setAttribute('aria-label', isDark ? 'Desativar modo escuro' : 'Ativar modo escuro');
-      if (Storage) Storage.set(THEME_KEY, theme);
+      if (themeColor) themeColor.content = isDark ? '#0B1220' : '#F5F7FA';
+      // Só grava quando o usuário escolhe: sem escolha, o sistema manda.
+      if (persist && Storage) Storage.set(THEME_KEY, theme);
     };
 
-    apply(initial);
+    apply(hasPreference ? stored : systemDark ? 'dark' : 'light', false);
+
+    // Sem escolha salva, acompanha o sistema em tempo real.
+    if (!hasPreference && media && typeof media.addEventListener === 'function') {
+      media.addEventListener('change', (event) => apply(event.matches ? 'dark' : 'light', false));
+    }
+
     button.addEventListener('click', () => {
-      apply(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      apply(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
     });
 
     return { toggle: () => button.click() };

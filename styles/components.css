@@ -568,6 +568,53 @@
   display: none;
 }
 
+/* ---------------------- Botão flutuante (+) ------------------------------ */
+
+/* Ação principal sempre ao alcance do polegar no celular.
+ * Escondido em telas maiores (o botão "Adicionar" do form basta). */
+.fab {
+  position: fixed;
+  right: max(var(--space-4), env(safe-area-inset-right, 0px));
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  display: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-lg);
+  cursor: pointer;
+  transition:
+    transform var(--duration) var(--ease-out),
+    opacity var(--duration) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.fab:hover {
+  background: var(--primary-hover);
+}
+
+.fab:active {
+  transform: scale(0.94);
+}
+
+.fab:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-lg), 0 0 0 3px var(--focus-ring-soft);
+}
+
+/* Recolhe enquanto o campo de nova tarefa está em foco (não cobre o teclado). */
+.fab.is-away {
+  opacity: 0;
+  transform: translateY(12px) scale(0.85);
+  pointer-events: none;
+}
+
 /* ---------------------- Responsivo (aplicativo) -------------------------- */
 
 @media (max-width: 860px) {
@@ -584,7 +631,12 @@
 @media (max-width: 560px) {
   .app-card__head {
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--space-3);
+  }
+
+  .app-card__tools {
+    flex-wrap: wrap;
   }
 
   .todo-input {
@@ -598,8 +650,13 @@
     height: 40px;
   }
 
+  /* No celular a ação principal vira o botão flutuante (+). */
   .todo-input__submit {
-    flex: 1 1 100%;
+    display: none;
+  }
+
+  .fab {
+    display: grid;
   }
 
   .app-card__foot {
