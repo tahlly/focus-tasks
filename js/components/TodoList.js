@@ -16,8 +16,9 @@
 
   /** Duração do fade-out antes de o item sair do DOM (deve casar com o CSS). */
   const REMOVE_DELAY = 200;
-  /** Duração do "pop" de conclusão antes de limpar a classe. */
-  const PULSE_DELAY = 400;
+  /** Duração do "pop"/risca de conclusão antes de limpar a classe (deve
+   *  casar com a microinteração mais longa em animations.css). */
+  const PULSE_DELAY = 560;
 
   /** Respeita a preferência do sistema por menos movimento. */
   const prefersReducedMotion = () =>

@@ -289,8 +289,10 @@
 
     /* ------------------------- Botão flutuante (+) ------------------------- */
 
-    // No celular o submit inline é escondido (CSS) e o FAB assume o papel:
-    // dispara o mesmo envio do form e devolve o foco ao campo.
+    // No celular a ação principal virou o (+) flutuante: ele abre (foca) o
+    // campo de nova tarefa e rola até ele. Com o campo em foco, o teclado
+    // virtual já permite digitar e enviar com Enter. Enquanto o campo está
+    // em foco o botão se recolhe para não cobrir o teclado (CSS .is-away).
     const fab = document.getElementById('fab-add');
     const form = document.getElementById('todo-form');
 
@@ -303,12 +305,6 @@
             block: 'center',
             behavior: prefersReducedMotion() ? 'auto' : 'smooth'
           });
-        }
-
-        if (typeof form.requestSubmit === 'function') {
-          form.requestSubmit();
-        } else {
-          form.dispatchEvent(new global.Event('submit', { cancelable: true }));
         }
         input.focus();
       });
