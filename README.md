@@ -4,6 +4,8 @@ Projeto final do módulo **OpenCode** da **AlphaEdtech**.
 
 > **Objetivo:** desenvolver um MVP funcional de lista de tarefas aplicando o **workflow agêntico completo** — do protótipo à implementação, conversando com a IA por prompts eficientes.
 
+**Demo online:** [https://tahlly.github.io/focus-tasks/](https://tahlly.github.io/focus-tasks/)
+
 ## Contexto
 
 Este é o projeto de conclusão do módulo. Todos os conceitos aprendidos foram aplicados:
